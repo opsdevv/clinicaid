@@ -23,11 +23,18 @@ import {
   Filter
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { WorkflowTracker } from "@/components/dashboard/WorkflowTracker";
+import { AINotificationFeed } from "@/components/dashboard/AINotificationFeed";
+import { CalendarView } from "@/components/dashboard/CalendarView";
+import { ReportsGenerator } from "@/components/dashboard/ReportsGenerator";
+import { TaskAssignment } from "@/components/dashboard/TaskAssignment";
 
 const ClientServicesDashboard = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
+  const [clientFilter, setClientFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("all");
 
   const activeProjects = mockProjects.filter(p => p.status !== 'complete');
   const unassignedBriefs = mockBriefs.filter(b => b.status === 'unassigned');
@@ -42,7 +49,25 @@ const ClientServicesDashboard = () => {
                          project.clientName.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || project.status === statusFilter;
     const matchesPriority = priorityFilter === "all" || project.priority === priorityFilter;
-    return matchesSearch && matchesStatus && matchesPriority;
+    const matchesClient = clientFilter === "all" || project.clientName === clientFilter;
+    
+    let matchesDate = true;
+    if (dateFilter !== "all") {
+      const projectDate = new Date(project.deadline);
+      const today = new Date();
+      if (dateFilter === "overdue") {
+        matchesDate = projectDate < today && project.status !== "complete";
+      } else if (dateFilter === "this-week") {
+        const weekFromNow = new Date();
+        weekFromNow.setDate(today.getDate() + 7);
+        matchesDate = projectDate >= today && projectDate <= weekFromNow;
+      } else if (dateFilter === "this-month") {
+        matchesDate = projectDate.getMonth() === today.getMonth() && 
+                     projectDate.getFullYear() === today.getFullYear();
+      }
+    }
+    
+    return matchesSearch && matchesStatus && matchesPriority && matchesClient && matchesDate;
   });
 
   const getStatusColor = (status: string) => {
@@ -160,49 +185,85 @@ const ClientServicesDashboard = () => {
         {/* Search and Filter Bar */}
         <Card className="shadow-elevation">
           <CardContent className="pt-6">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search projects or clients..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              <div className="flex gap-2">
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-[160px]">
-                    <SelectValue placeholder="Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="briefed">Briefed</SelectItem>
-                    <SelectItem value="assigned">Assigned</SelectItem>
-                    <SelectItem value="in-progress">In Progress</SelectItem>
-                    <SelectItem value="review">Review</SelectItem>
-                    <SelectItem value="sent-to-client">Sent to Client</SelectItem>
-                    <SelectItem value="awaiting-feedback">Awaiting Feedback</SelectItem>
-                    <SelectItem value="approved">Approved</SelectItem>
-                  </SelectContent>
-                </Select>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search projects or clients..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  <Select value={clientFilter} onValueChange={setClientFilter}>
+                    <SelectTrigger className="w-[160px]">
+                      <SelectValue placeholder="Client" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Clients</SelectItem>
+                      {Array.from(new Set(mockProjects.map(p => p.clientName))).map(client => (
+                        <SelectItem key={client} value={client}>{client}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
 
-                <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                  <SelectTrigger className="w-[160px]">
-                    <SelectValue placeholder="Priority" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Priority</SelectItem>
-                    <SelectItem value="urgent">Urgent</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="low">Low</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <Select value={dateFilter} onValueChange={setDateFilter}>
+                    <SelectTrigger className="w-[160px]">
+                      <SelectValue placeholder="Date" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Dates</SelectItem>
+                      <SelectItem value="overdue">Overdue</SelectItem>
+                      <SelectItem value="this-week">This Week</SelectItem>
+                      <SelectItem value="this-month">This Month</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-[160px]">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      <SelectItem value="briefed">Briefed</SelectItem>
+                      <SelectItem value="assigned">Assigned</SelectItem>
+                      <SelectItem value="in-progress">In Progress</SelectItem>
+                      <SelectItem value="review">Review</SelectItem>
+                      <SelectItem value="sent-to-client">Sent to Client</SelectItem>
+                      <SelectItem value="awaiting-feedback">Awaiting Feedback</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                    <SelectTrigger className="w-[160px]">
+                      <SelectValue placeholder="Priority" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Priority</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="low">Low</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
+
+        {/* AI Notifications Section */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <CalendarView />
+          </div>
+          <div>
+            <AINotificationFeed />
+          </div>
+        </div>
 
         {/* Tabs Section */}
         <Tabs defaultValue="projects" className="space-y-4">
@@ -238,7 +299,7 @@ const ClientServicesDashboard = () => {
                   All Projects ({filteredProjects.length})
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-4">
                 {filteredProjects.map(project => (
                   <div 
                     key={project.id} 
@@ -258,9 +319,17 @@ const ClientServicesDashboard = () => {
                         <p className="text-sm text-muted-foreground">{project.clientName}</p>
                         <p className="text-xs text-muted-foreground mt-1">{project.description}</p>
                       </div>
-                      <Badge className={getStatusColor(project.status)}>
-                        {project.status.replace('-', ' ')}
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <TaskAssignment projectId={project.id} projectTitle={project.title} />
+                        <Badge className={getStatusColor(project.status)}>
+                          {project.status.replace('-', ' ')}
+                        </Badge>
+                      </div>
+                    </div>
+                    
+                    {/* Workflow Tracker */}
+                    <div className="mb-3">
+                      <WorkflowTracker currentStatus={project.status} />
                     </div>
                     
                     <div className="space-y-2">
@@ -320,20 +389,7 @@ const ClientServicesDashboard = () => {
 
           {/* Reports Tab */}
           <TabsContent value="reports" className="space-y-4">
-            <Card className="shadow-elevation">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-primary" />
-                  Reports & Analytics
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12 text-muted-foreground">
-                  <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>Advanced reporting features coming soon</p>
-                </div>
-              </CardContent>
-            </Card>
+            <ReportsGenerator />
           </TabsContent>
 
           {/* Files Tab */}

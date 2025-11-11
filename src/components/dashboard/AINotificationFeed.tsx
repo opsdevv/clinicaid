@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bell, AlertCircle, Clock, FileText, TrendingUp } from "lucide-react";
+import { Bell } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { LottieIcon } from "./LottieIcon";
 
 interface AINotification {
   id: string;
@@ -57,16 +58,16 @@ const mockNotifications: AINotification[] = [
 ];
 
 export const AINotificationFeed = () => {
-  const getIcon = (type: AINotification["type"]) => {
+  const getAnimation = (type: AINotification["type"]) => {
     switch (type) {
       case "alert":
-        return <AlertCircle className="h-4 w-4 text-red-600" />;
+        return "https://lottie.host/7f4e3d2a-1c5b-4e9f-8a6b-2d1c5e7f3a8b/5wK8hL2sNp.json";
       case "warning":
-        return <Clock className="h-4 w-4 text-amber-600" />;
+        return "https://lottie.host/9e2f1d3a-4c6b-5e8f-9a7b-3d2c6e8f4a9b/7mP9hQ3rKx.json";
       case "info":
-        return <FileText className="h-4 w-4 text-blue-600" />;
+        return "https://lottie.host/6d3e2f1a-5c7b-4e9f-8a6b-1d4c7e8f2a5b/4nR8jT2sLw.json";
       case "success":
-        return <TrendingUp className="h-4 w-4 text-green-600" />;
+        return "https://lottie.host/8f4e3d2a-6c7b-5e9f-9a8b-2d5c7e9f3a6b/6pS9hU3rMz.json";
     }
   };
 
@@ -98,8 +99,8 @@ export const AINotificationFeed = () => {
                 className="p-3 bg-muted/30 rounded-lg border border-border hover:bg-muted/50 transition-smooth"
               >
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5">
-                    {getIcon(notification.type)}
+                  <div className="mt-0.5 h-8 w-8 flex-shrink-0">
+                    <LottieIcon url={getAnimation(notification.type)} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">{notification.message}</p>

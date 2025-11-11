@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, Circle, Clock } from "lucide-react";
+import { LottieIcon } from "./LottieIcon";
 
 const workflowSteps = [
   "briefed",
@@ -30,6 +30,12 @@ interface WorkflowTrackerProps {
 export const WorkflowTracker = ({ currentStatus, className }: WorkflowTrackerProps) => {
   const currentIndex = workflowSteps.indexOf(currentStatus as any);
   
+  const getAnimation = (isCompleted: boolean, isCurrent: boolean) => {
+    if (isCompleted) return "https://lottie.host/d2f6e1c2-3b4e-4d8f-9f8e-2c1a5b7d3e9f/9mF7hK2sLp.json";
+    if (isCurrent) return "https://lottie.host/9e2f1d3a-4c6b-5e8f-9a7b-3d2c6e8f4a9b/7mP9hQ3rKx.json";
+    return "https://lottie.host/5f3e2d1a-4c6b-5e8f-8a7b-1d3c5e7f2a4b/2mN6jP1rGv.json";
+  };
+  
   return (
     <div className={cn("flex items-center gap-2 overflow-x-auto pb-2", className)}>
       {workflowSteps.map((step, index) => {
@@ -42,17 +48,16 @@ export const WorkflowTracker = ({ currentStatus, className }: WorkflowTrackerPro
             <div className="flex flex-col items-center gap-1">
               <div className={cn(
                 "h-8 w-8 rounded-full flex items-center justify-center transition-all",
-                isCompleted && "bg-green-500/20 text-green-700 dark:text-green-400",
-                isCurrent && "bg-primary/20 text-primary ring-2 ring-primary",
-                isUpcoming && "bg-muted text-muted-foreground"
+                isCompleted && "bg-green-500/20",
+                isCurrent && "bg-primary/20 ring-2 ring-primary",
+                isUpcoming && "bg-muted"
               )}>
-                {isCompleted ? (
-                  <CheckCircle2 className="h-4 w-4" />
-                ) : isCurrent ? (
-                  <Clock className="h-4 w-4" />
-                ) : (
-                  <Circle className="h-4 w-4" />
-                )}
+                <div className="h-5 w-5">
+                  <LottieIcon 
+                    url={getAnimation(isCompleted, isCurrent)} 
+                    loop={isCurrent}
+                  />
+                </div>
               </div>
               <span className={cn(
                 "text-xs font-medium whitespace-nowrap",

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { LottieIcon } from "@/components/dashboard/LottieIcon";
 import { 
   Search, 
   FolderOpen, 
@@ -115,8 +116,8 @@ const ClientServicesDashboard = () => {
                   <p className="text-sm font-medium text-muted-foreground">Active Projects</p>
                   <div className="text-3xl font-bold mt-2">{activeProjects.length}</div>
                 </div>
-                <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <FolderOpen className="h-6 w-6 text-primary" />
+                <div className="h-12 w-12">
+                  <LottieIcon url="https://lottie.host/eef2896e-6f8b-4e8b-a3f5-90a7ea2e72e9/5jxWFPLXKf.json" />
                 </div>
               </div>
             </CardContent>
@@ -129,8 +130,8 @@ const ClientServicesDashboard = () => {
                   <p className="text-sm font-medium text-muted-foreground">Unassigned Briefs</p>
                   <div className="text-3xl font-bold mt-2">{unassignedBriefs.length}</div>
                 </div>
-                <div className="h-12 w-12 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                  <AlertCircle className="h-6 w-6 text-amber-600" />
+                <div className="h-12 w-12">
+                  <LottieIcon url="https://lottie.host/c4b4c3ed-fb96-4f97-9df4-3c7e2a0f3f7f/YxTvPJyFdN.json" />
                 </div>
               </div>
             </CardContent>
@@ -143,8 +144,8 @@ const ClientServicesDashboard = () => {
                   <p className="text-sm font-medium text-muted-foreground">Clients Managed</p>
                   <div className="text-3xl font-bold mt-2">{mockClients.length}</div>
                 </div>
-                <div className="h-12 w-12 rounded-lg bg-secondary/10 flex items-center justify-center">
-                  <Users className="h-6 w-6 text-secondary" />
+                <div className="h-12 w-12">
+                  <LottieIcon url="https://lottie.host/23c4f2ea-2f87-4ed3-bc09-b0f6c1f4e0e0/T2FV5vBNZQ.json" />
                 </div>
               </div>
             </CardContent>
@@ -157,8 +158,8 @@ const ClientServicesDashboard = () => {
                   <p className="text-sm font-medium text-muted-foreground">Completion Rate</p>
                   <div className="text-3xl font-bold mt-2">{completionRate}%</div>
                 </div>
-                <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center">
-                  <CheckCircle2 className="h-6 w-6 text-green-600" />
+                <div className="h-12 w-12">
+                  <LottieIcon url="https://lottie.host/d2f6e1c2-3b4e-4d8f-9f8e-2c1a5b7d3e9f/9mF7hK2sLp.json" />
                 </div>
               </div>
             </CardContent>
@@ -174,8 +175,8 @@ const ClientServicesDashboard = () => {
                     <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
                   </div>
                 </div>
-                <div className="h-12 w-12 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                  <TrendingUp className="h-6 w-6 text-amber-600" />
+                <div className="h-12 w-12">
+                  <LottieIcon url="https://lottie.host/8f3e2d1a-5c7b-4e2f-8a9b-1d4c6e8f2a3b/3nT9jQ4rHx.json" />
                 </div>
               </div>
             </CardContent>
